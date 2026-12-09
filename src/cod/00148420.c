@@ -8,8 +8,6 @@
 #include "godhand/vu0.h"
 #include "godhand/cGrid.h"
 
-extern void cHeap_free(void *heap, void *p);
-extern void *_MemoryAlloc(int size, int align, void *heap);
 extern void func_00154A90(cModelNode *node, void *buf, int c);
 extern void func_00155358(cModelNode *node, void *buf, int c);
 extern void func_00148F50(cModelNode *node, cMeshData **data, void *box);
@@ -73,7 +71,8 @@ int cModelNode_setupAlloc(cModelNode *node, cMeshData *data, int b, int flags, i
     num = data->num;
     node->meshNum = num;
     if (node->pktBuf != 0) {
-        cHeap_free(((void **)node->pktBuf)[-8], (void *)node->pktBuf);
+        /* cModel.pktBuf is an int (cModel.h) */
+        cHeap_free(cHeap_ownerOf((void *)node->pktBuf), (void *)node->pktBuf);
     }
     big = ref->num >= 2;
     if (big) {

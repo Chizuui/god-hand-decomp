@@ -4,9 +4,9 @@
 #include "godhand/cE3.h"
 #include "godhand/cOm53.h"
 #include "godhand/cMc.h"
+#include "godhand/heapArena.h"
 
 extern void func_002B4A50(cMovie *self);
-extern void cMovieTrack_stop(cMovieTrack *track);
 extern void cE3_stepMenuClock(cE3 *self);
 extern void cE3_runDemo(cE3 *self);
 extern void KeyStop(void);
@@ -15,15 +15,6 @@ extern unsigned int D_00747A84;
 extern void func_0();
 extern char cEvent_nullStr00[];
 extern void func_00394F20(void *dll);
-extern void cHeap_free(void *heap, void *block);
-extern char D_00754230[];
-
-/* 1 while the track holds a player. The unsigned char result is what makes
- * the compiler build the 0/1 with a branch, as retail does. */
-static __inline__ unsigned char cMovieTrack_inUse(cMovieTrack *t) {
-    if (t->handle != 0) return 1;
-    return 0;
-}
 
 /* 1 when no track holds a player. */
 __attribute__((section(".text.cMovie_isIdle")))
@@ -38,10 +29,10 @@ int cMovie_isIdle(cMovie *self) {
     return 1;
 }
 
-/* Hand the active track, if there is one, to cMovieTrack_stop. */
+/* Hand the track playing handle, if one does, to cMovieTrack_stop. */
 __attribute__((section(".text.cMovie_haltActive")))
-void cMovie_haltActive(void *mgr, int handle) {  /* callers pass the movie manager and handle; neither is read */
-    cMovieTrack *track = func_002B4F98();
+void cMovie_haltActive(cMovie *self, unsigned int handle) {
+    cMovieTrack *track = func_002B4F98(self, handle);
     if (track)
         cMovieTrack_stop(track);
 }
@@ -127,7 +118,7 @@ void cMc_DllRelease(cMc *self) {
         self->loaded = 0;
     }
     if (self->dll != 0) {
-        cHeap_free(D_00754230, self->dll);
+        cHeap_free(&D_00754230, self->dll);
         self->dll = 0;
     }
 }

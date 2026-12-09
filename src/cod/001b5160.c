@@ -4,6 +4,8 @@
 #include "godhand/cEmManage.h"
 #include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
+#include "godhand/cMovie.h"
+#include "godhand/heapArena.h"
 
 extern void cOmBase_dieCommon(void);
 extern void KeyStop(void);
@@ -99,8 +101,9 @@ void func_002B4390(void)
 	func_002B4560();
 }
 
+/* Finish the movie library's effect pass (mwPlyFinishSfdFx). self is not read. */
 __attribute__((section(".text.func_002B4A30")))
-void func_002B4A30(void)
+void func_002B4A30(cMovie *self)
 {
 	mwPlyFinishSfdFx();
 }
@@ -243,12 +246,10 @@ void func_00318338(void *self, int flags) {
     cObjBase__dtor(self, flags);
 }
 
-int _MemoryAlloc(void);
-
 __attribute__((section(".text.func_0031C8E0")))
-int func_0031C8E0(void)
+void *func_0031C8E0(unsigned int size, unsigned int align, cHeap *heap)
 {
-    return _MemoryAlloc();
+    return _MemoryAlloc(size, align, heap);
 }
 
 int func_0031EE10(void);

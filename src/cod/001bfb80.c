@@ -7,6 +7,8 @@
 #include "godhand/cOmWeapon.h"
 #include "godhand/globals.h"
 #include "godhand/cObj.h"
+#include "godhand/cMovie.h"
+#include "godhand/heapArena.h"
 
 extern int cSnd_SeCall(void *a0, int a1, int a2, void *a3, int a4, int a5);
 extern int ClearField5B4IfFlagUnset_1B76B0(int self);
@@ -15,14 +17,8 @@ extern char D_00754C30[];
 extern char D_00754C38[];
 extern char D_00754C50[];
 extern char D_00754C58[];
-extern char D_00754C20[];
-extern char D_00754240[];
-extern char D_00754C10[];
-extern int D_003C3CF0;
 extern void *SearchData(void *a, void *b, int c);
 extern void PtrVec_create(void *counter, int value);
-extern void *_MemoryAlloc(int size, int align, int heap);
-extern void Arena_init(void *arena, void *mem, int size, int flags);
 extern void func_00150098(int step);
 extern void Forward149400_1492E8(int step);
 extern void func_003A52F0(void *dst, int val, int n);
@@ -30,7 +26,6 @@ extern void mwPlySetTimerCh(int arg);
 extern void mwPlySetMallocFn(void *alloc, void *free, void *obj);
 extern void func_002B48A0(void);
 extern void func_002B48C8(void);
-extern void FreeResourceNode_2D3710(void *node);
 extern void func_002D34A8(char *rec);
 extern int func_002D3210(char *rec);
 extern void StoreVecFromFieldB0_2B6160(void *dst, void *self);
@@ -184,26 +179,17 @@ void System_initPools(void) {
     PtrVec_create(D_00754C50, SIZE_BUF);
     PtrVec_create(D_00754C58, info->extra);
     n = info->count * ENTRY_SIZE + ENTRY_HEADER;
-    Arena_init(D_00754C20, _MemoryAlloc(n, POOL_ALIGN, D_003C3CF0), n, 0);
-    Arena_init(D_00754240, _MemoryAlloc(info->sizeA, POOL_ALIGN, D_003C3CF0), info->sizeA, 0);
-    Arena_init(D_00754C10, _MemoryAlloc(info->sizeB, POOL_ALIGN, D_003C3CF0), info->sizeB, 0);
+    Arena_init(&D_00754C20, _MemoryAlloc(n, POOL_ALIGN, D_003C3CF0), n, 0);
+    Arena_init(&D_00754240, _MemoryAlloc(info->sizeA, POOL_ALIGN, D_003C3CF0), info->sizeA, 0);
+    Arena_init(&D_00754C10, _MemoryAlloc(info->sizeB, POOL_ALIGN, D_003C3CF0), info->sizeB, 0);
     func_00150098(info->stepA);
     Forward149400_1492E8(info->stepB);
 }
 
-/* Init the movie player pool: set the table pointer D_005E7E30, clear the
+/* Init the movie manager: set the track table D_005E7E30, clear the
  * counters, hand the movie library a 59.94 fps setup record, set it up with
  * the allocator hooks func_002B48A0 and func_002B48C8, then free the three
- * resource nodes (0xAC bytes each) and clear the three slot pointers. */
-typedef struct MoviePool {
-    char *nodes;                        /* 0x00 first resource node */
-    int slot[3];                        /* 0x04 */
-    int count;                          /* 0x10 */
-    unsigned char flag;                 /* 0x14 */
-    char pad15[3];
-    int unk18;                          /* 0x18 */
-} MoviePool;
-
+ * tracks and clear the three player handles. */
 typedef struct MovieSetup {
     float fps;                          /* 0x00 */
     int a;                              /* 0x04 */
@@ -212,8 +198,6 @@ typedef struct MovieSetup {
     int rest[4];                        /* 0x10 cleared by the memset */
 } MovieSetup;
 
-#define NODE_SIZE   0xAC
-#define NODE_COUNT  3
 #define MOVIE_FPS   59.94f
 
 
@@ -226,17 +210,17 @@ extern void func_003452D8(MovieSetup *setup);
 
 
 __attribute__((section(".text.MoviePool_init")))
-void MoviePool_init(MoviePool *self) {
+void MoviePool_init(cMovie *self) {
     MovieSetup setup;
     int *slot;
-    char *node;
+    cMovieTrack *node;
     int i;
     self->count = 0;
-    self->flag = 0;
-    self->unk18 = 0;
-    slot = self->slot;
-    i = NODE_COUNT - 1;
-    self->nodes = D_005E7E30;
+    self->unk14 = 0;
+    self->busyMask = 0;
+    slot = self->player;
+    i = MOVIE_TRACK_NUM - 1;
+    self->track = D_005E7E30;
     func_003A52F0(&setup, 0, 0x20);
     setup.fps = MOVIE_FPS;
     setup.a = 1;
@@ -245,11 +229,11 @@ void MoviePool_init(MoviePool *self) {
     func_003452D8(&setup);
     mwPlySetTimerCh(-1);
     mwPlySetMallocFn((void *)func_002B48A0, (void *)func_002B48C8, 0);
-    node = self->nodes;
+    node = self->track;
     do {
         FreeResourceNode_2D3710(node);
         i--;
-        node += NODE_SIZE;
+        node++;
         *slot++ = 0;
     } while (i >= 0);
 }

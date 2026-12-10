@@ -3150,6 +3150,7 @@
 !include/godhand/Slot2.h
 !include/godhand/cModel.h
 !include/godhand/cEmSetParam.h
+!include/godhand/ScrCmdObj.h
 !include/godhand/cObj30E0.h
 !include/godhand/cMotCamera.h
 !include/godhand/SndSeParam.h
@@ -4708,3 +4709,17 @@
 !src/cod/002c0da8.c
 !src/cod/00317d50.c
 !src/cod/002ec398.c
+!src/cod/00224090.c
+!src/cod/0022d938.c
+!src/cod/0022dff0.c
+!src/cod/0022f698.c
+!src/cod/002b34d8.c
+!src/cod/002f43e8.c
+!src/cod/00271518.c
+!src/cod/002294e0.c
+!src/cod/0024a0b0.c
+!src/cod/003b4d98.c
+!src/cod/0012afe8.c
+!src/cod/001ccde0.c
+!src/cod/0029ce70.c
+!src/cod/00256898.c

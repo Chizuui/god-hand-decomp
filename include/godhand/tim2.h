@@ -39,7 +39,7 @@ typedef struct Tim2PicHdr {
     GsTex0 tex0;                /* 0x18 */
 } Tim2PicHdr;
 
-extern int D_0041ED80[];        /* GS pixel format of each TIM2 image type, from 1 (texture bank loads) */
+extern const int D_0041ED80[];  /* GS pixel format of each TIM2 image type, from 1 (texture bank loads) */
 
 /* GS buffer width (in 64-pixel units) of a width-pixel image of format psm. */
 int Tim2CalcBufWidth(unsigned int psm, int width);
